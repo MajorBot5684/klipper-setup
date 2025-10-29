@@ -1,0 +1,279 @@
+# Example printer.cfg snippets for common configurations
+# Copy and adapt these to your printer
+
+# ==============================================================================
+# MCU Configuration
+# ==============================================================================
+
+# Main MCU (example: BTT Octopus/SKR board)
+[mcu]
+serial: /dev/serial/by-id/usb-Klipper_stm32f446xx_XXXXXX-if00
+# Find your serial with: ls /dev/serial/by-id/
+
+# Toolhead MCU (example: BTT EBB36/42)
+[mcu EBBCan]
+canbus_uuid: abcdef123456
+# For CAN: Use 'candump can0' and 'ls /sys/class/net/can*' to find your UUID
+
+# ==============================================================================
+# Printer Basics
+# ==============================================================================
+
+[printer]
+kinematics: corexy
+max_velocity: 300
+max_accel: 3000
+max_z_velocity: 15
+max_z_accel: 350
+
+# ==============================================================================
+# Stepper Configuration Examples
+# ==============================================================================
+
+# X Stepper (B Motor)
+[stepper_x]
+step_pin: PF13
+dir_pin: !PF12
+enable_pin: !PF14
+microsteps: 32
+rotation_distance: 40
+endstop_pin: ^EBBCan:PB6
+position_endstop: 250
+position_max: 250
+homing_speed: 50
+
+# Y Stepper (A Motor)
+[stepper_y]
+step_pin: PG0
+dir_pin: !PG1
+enable_pin: !PF15
+microsteps: 32
+rotation_distance: 40
+endstop_pin: PG9
+position_endstop: 250
+position_max: 250
+homing_speed: 50
+
+# Z Stepper configurations (adapt for your setup)
+[stepper_z]
+step_pin: PF11
+dir_pin: !PG3
+enable_pin: !PG5
+microsteps: 32
+rotation_distance: 8
+endstop_pin: probe:z_virtual_endstop
+position_max: 250
+position_min: -5
+homing_speed: 8
+
+# ==============================================================================
+# Extruder
+# ==============================================================================
+
+[extruder]
+step_pin: EBBCan:PD0
+dir_pin: EBBCan:PD1
+enable_pin: !EBBCan:PD2
+microsteps: 16
+rotation_distance: 22.6789511    # Calibrate this!
+gear_ratio: 50:10                # For Stealthburner CW2
+nozzle_diameter: 0.400
+filament_diameter: 1.750
+heater_pin: EBBCan:PB13
+sensor_type: ATC Semitec 104NT-4-R025H42G
+sensor_pin: EBBCan:PA3
+control: pid
+pid_Kp: 21.527
+pid_Ki: 1.063
+pid_Kd: 108.982
+min_temp: 0
+max_temp: 300
+max_extrude_only_distance: 500
+pressure_advance: 0.05           # Calibrate this!
+
+# ==============================================================================
+# Heated Bed
+# ==============================================================================
+
+[heater_bed]
+heater_pin: PA1
+sensor_type: Generic 3950
+sensor_pin: PF3
+control: pid
+pid_Kp: 54.027
+pid_Ki: 0.770
+pid_Kd: 948.182
+min_temp: 0
+max_temp: 120
+
+# ==============================================================================
+# Fans
+# ==============================================================================
+
+[fan]
+pin: EBBCan:PA1
+kick_start_time: 0.5
+off_below: 0.10
+
+[heater_fan hotend_fan]
+pin: EBBCan:PA0
+heater: extruder
+heater_temp: 50.0
+
+[controller_fan controller_fan]
+pin: PD12
+kick_start_time: 0.5
+heater: heater_bed
+
+# ==============================================================================
+# Cartographer Probe Configuration
+# ==============================================================================
+
+[cartographer]
+serial: /dev/serial/by-id/usb-Cartographer_614e_XXXXXX-if00
+speed: 40.
+lift_speed: 5.
+backlash_comp: 0.5
+x_offset: 0.
+y_offset: 21.1
+trigger_distance: 2.
+trigger_dive_threshold: 1.5
+trigger_hysteresis: 0.006
+cal_nozzle_z: 0.1
+cal_floor: 0.1
+cal_ceil:5.
+cal_speed: 1.0
+cal_move_speed: 10.
+default_model_name: default
+mesh_main_direction: x
+mesh_runs: 2
+
+# ==============================================================================
+# Bed Mesh
+# ==============================================================================
+
+[bed_mesh]
+speed: 300
+horizontal_move_z: 10
+mesh_min: 40, 40
+mesh_max: 210, 210
+fade_start: 0.6
+fade_end: 10.0
+probe_count: 25, 25
+algorithm: bicubic
+
+# ==============================================================================
+# Input Shaper (run tests to calibrate)
+# ==============================================================================
+
+[input_shaper]
+shaper_freq_x: 57.2
+shaper_type_x: mzv
+shaper_freq_y: 41.8
+shaper_type_y: mzv
+
+# ==============================================================================
+# Includes (for organized config)
+# ==============================================================================
+
+[include mainsail.cfg]
+[include macros/*.cfg]
+# [include mmu/base/*.cfg]  # If using Happy Hare
+
+# ==============================================================================
+# Happy Hare MMU Configuration (if installed)
+# ==============================================================================
+
+# After running Happy Hare installer, it will create:
+# - mmu/base/*.cfg (base configuration)
+# - mmu/optional/*.cfg (optional features)
+# - mmu_vars.cfg (variables)
+
+# Uncomment after Happy Hare setup:
+# [include mmu/base/*.cfg]
+
+# ==============================================================================
+# Homing and Z-tilt (for multi-Z printers)
+# ==============================================================================
+
+[safe_z_home]
+home_xy_position: 125, 125
+speed: 50
+z_hop: 10
+z_hop_speed: 5
+
+# If using Z-tilt adjustment (3+ Z motors):
+# [z_tilt]
+# z_positions:
+#     -50, 18
+#     125, 298
+#     300, 18
+# points:
+#     30, 5
+#     125, 195
+#     220, 5
+# speed: 200
+# horizontal_move_z: 10
+# retries: 5
+# retry_tolerance: 0.0075
+
+# ==============================================================================
+# Additional Sensors (if present)
+# ==============================================================================
+
+[temperature_sensor raspberry_pi]
+sensor_type: temperature_host
+min_temp: 10
+max_temp: 100
+
+[temperature_sensor EBB_NTC]
+sensor_type: Generic 3950
+sensor_pin: EBBCan:PA2
+
+# ==============================================================================
+# LED Control (if present)
+# ==============================================================================
+
+# [neopixel my_neopixel]
+# pin: EBBCan:PD3
+# chain_count: 10
+# color_order: GRB
+# initial_RED: 0.0
+# initial_GREEN: 0.0
+# initial_BLUE: 0.0
+
+# ==============================================================================
+# ADXL345 Accelerometer (for resonance testing)
+# ==============================================================================
+
+# [adxl345]
+# cs_pin: EBBCan:PB12
+# spi_software_sclk_pin: EBBCan:PB10
+# spi_software_mosi_pin: EBBCan:PB11
+# spi_software_miso_pin: EBBCan:PB2
+# axes_map: z,-y,x
+
+# [resonance_tester]
+# probe_points: 125, 125, 20
+# accel_chip: adxl345
+
+# ==============================================================================
+# Notes
+# ==============================================================================
+
+# This is an EXAMPLE configuration. You MUST adapt it to your specific printer!
+#
+# Important steps:
+# 1. Update MCU serial IDs
+# 2. Adjust pin assignments for your board
+# 3. Set correct rotation_distance values
+# 4. Calibrate PID for heaters
+# 5. Set proper printer dimensions
+# 6. Configure endstops and homing
+# 7. Tune pressure advance
+# 8. Run input shaper calibration
+#
+# Resources:
+# - Klipper Config Reference: https://www.klipper3d.org/Config_Reference.html
+# - Klipper Installation: https://www.klipper3d.org/Installation.html
+# - Configuration Checks: https://www.klipper3d.org/Config_checks.html

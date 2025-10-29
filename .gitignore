@@ -1,0 +1,31 @@
+# Git repository for Klipper Setup System
+
+# Backup files
+*.backup
+*.bak
+*~
+
+# Log files
+*.log
+*.log.*
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.sublime-*
+
+# Don't ignore example files
+!*.example
+
+# Test files
+test/
+testing/
