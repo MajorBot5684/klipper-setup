@@ -62,7 +62,7 @@ install_system_dependencies() {
         virtualenv \
         python3-numpy \
         python3-matplotlib \
-        libatlas-base-dev \
+        libopenblas-dev \
         libopenblas-dev \
         fonts-freefont-ttf \
         nginx \
@@ -463,7 +463,7 @@ install_happy_hare() {
     
     # Run the installer
     if [[ -f "install.sh" ]]; then
-        bash install.sh || log_warning "Happy Hare installation had issues (you can re-run it later)"
+        bash install.sh -k "${KALICO_DIR}" || log_warning "Happy Hare installation had issues (you can re-run it later)"
     else
         log_error "Happy Hare install.sh not found"
         log_warning "You'll need to configure Happy Hare manually"
@@ -532,7 +532,7 @@ install_crowsnest() {
     if [[ -f "tools/install.sh" ]]; then
         sudo bash tools/install.sh || log_warning "Crowsnest installation script failed (may be already installed)"
     elif [[ -f "install.sh" ]]; then
-        sudo bash install.sh || log_warning "Crowsnest installation script failed (may be already installed)"
+        sudo bash install.sh -k "${KALICO_DIR}" || log_warning "Crowsnest installation script failed (may be already installed)"
     fi
     
     # Create default crowsnest.conf if it doesn't exist
