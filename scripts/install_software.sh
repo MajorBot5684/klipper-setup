@@ -53,6 +53,7 @@ install_system_dependencies() {
         dfu-util \
         liblmdb-dev \
         libopenjp2-7 \
+        libsodium23 \
         python3-libgpiod \
         curl \
         wget \
