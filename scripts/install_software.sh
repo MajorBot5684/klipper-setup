@@ -188,7 +188,7 @@ install_moonraker() {
 [server]
 host: 0.0.0.0
 port: 7125
-klippy_uds_address: /home/cantainer/printer_data/comms/klippy.sock
+klippy_uds_address: /home/pi/printer_data/comms/klippy.sock
 
 [file_manager]
 enable_object_processing: True
@@ -221,7 +221,7 @@ refresh_interval: 168
 [update_manager mainsail]
 type: web
 channel: stable
-repo: moggieuk/mainsail
+repo: mainsail-crew/mainsail
 path: ~/mainsail
 
 [update_manager mainsail-config]
